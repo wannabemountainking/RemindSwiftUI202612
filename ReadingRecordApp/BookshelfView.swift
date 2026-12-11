@@ -7,9 +7,10 @@
 
 import SwiftUI
 
+
 struct BookshelfView: View {
 	
-	@State private var library = Library.shared
+    @State private var library: Library = .init()
 	
     var body: some View {
 		ZStack {

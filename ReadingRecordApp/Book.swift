@@ -18,8 +18,4 @@ final class Book: Identifiable {
 		self.title = title
 		self.isRead = isRead
 	}
-	
-	var isHideable: Bool {
-		self.isRead == false
-	}
 }

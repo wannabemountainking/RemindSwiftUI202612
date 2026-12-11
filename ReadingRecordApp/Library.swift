@@ -9,15 +9,13 @@ import Foundation
 import Observation
 
 
+enum ListMode {
+    case normal
+    case showUnreadOnly
+}
+
 @Observable
 final class Library {
-	
-	enum ListMode {
-		case normal
-		case showUnreadOnly
-	}
-	
-	static let shared: Library = .init()
 	
 	var listMode: ListMode = .normal
 	
@@ -31,8 +29,6 @@ final class Library {
 	var booksRead: [Book] {
 		booklist.filter { $0.isRead == false }
 	}
-	
-	private init() { }
 	
 	func hidingBooksRead() -> [Book] {
 		switch listMode {
