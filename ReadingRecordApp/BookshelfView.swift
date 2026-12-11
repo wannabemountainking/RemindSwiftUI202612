@@ -21,6 +21,8 @@ struct BookshelfView: View {
 				Divider()
 				
 				BookListView()
+				
+				FooterView()
 			}
 			.padding(30)
 		}
@@ -45,24 +47,51 @@ struct BookListView: View {
 	
 	var body: some View {
 		VStack(alignment: .leading, spacing: 15) {
-			@Bindable var lib = library
-			ForEach($lib.booklist) { book in
-				
-				BookRowView(book: library.booklis)
+			ForEach(library.hidingBooksRead()) { book in
+				BookRowView(book: book)
 			}
 		}
 	}
 }
 
 struct BookRowView: View {
-	let book: Book
+	
+	@Bindable var book: Book
 	
 	var body: some View {
 		HStack {
 			Text(book.title)
 			Spacer()
-			Toggle("스위치", isOn: $book.isRead)
+			Toggle("", isOn: $book.isRead)
 		}
+	}
+}
+
+struct FooterView: View {
+	
+	var body: some View {
+		FilterView()
+		ResetView()
+	}
+}
+
+struct FilterView: View {
+	
+	@Environment(Library.self) var library: Library
+	
+	var body: some View {
+		Button("읽은 책 숨기기") {
+			library.hideBookRead()
+		}
+	}
+}
+
+struct ResetView: View {
+	
+	@Environment(Library.self) var library: Library
+	
+	var body: some View {
+		
 	}
 }
 
