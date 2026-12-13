@@ -9,22 +9,22 @@ import Foundation
 
 
 enum TaskFilter: CaseIterable {
-    case allTask
-    case importantTask
-    case taskNotDone
-    
-    var id: String {
-        switch self {
-        case .allTask: return "all"
-        case .importantTask: return "important"
-        case .taskNotDone: return "taskNotDone"
-        }
-    }
+    case allTasks
+    case importantTasks
+    case tasksNotDone
+	
+	var description: String {
+		switch self {
+		case .allTasks: return "전체"
+		case .importantTasks: return "중요"
+		case .tasksNotDone: return "남은 일"
+		}
+	}
 }
 
 struct TaskItem: Identifiable {
     let id = UUID()
     let title: String
-    var isImportant: Bool
+    let isImportant: Bool
     var isDone: Bool
 }
