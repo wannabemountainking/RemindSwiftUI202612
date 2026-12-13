@@ -1,3 +1,5 @@
+// xcode: set sdk=iOS
+
 //
 //  PlantListView.swift
 //  RemindSwiftUI202612
@@ -6,6 +8,23 @@
 //
 
 import SwiftUI
+import Observation
+
+
+@Observable
+class Plant: Identifiable {
+    let id = UUID()
+    let name: String
+    var needsWater: Bool
+    var wateredToday: Int
+    
+    init(name: String, needsWater: Bool, wateredToday: Int) {
+        self.name = name
+        self.needsWater = needsWater
+        self.wateredToday = wateredToday
+    }
+}
+
 
 struct PlantListView: View {
 	
@@ -35,11 +54,17 @@ struct PlantListView: View {
 				Divider()
 				
 				VStack(alignment: .leading) {
-					ForEach(plantsList(), id: \.self) { plant in
-						PlantRowView(plant: plant)
-					}
+                    ForEach(plantsList()) { plant in
+                        PlantRowView(plant: plant)
+                    }
 				}
+                
+                Divider()
 				
+                Button("하루 지나기") {
+                    showNextDay()
+                }
+                
 				Spacer()
 			}
 			.padding(30)
@@ -64,6 +89,30 @@ struct PlantListView: View {
 			$0.wateredToday = 0
 		}
 	}
+}
+
+
+struct PlantRowView: View {
+    
+    let plant: Plant
+    
+    var body: some View {
+        HStack {
+            Text(plant.name)
+            
+            Spacer()
+            
+            Text("오늘 \(plant.wateredToday)번")
+            
+            Spacer()
+            
+            Button("물 주기") {
+                plant.needsWater = false
+                plant.wateredToday += 1
+            }
+        }
+        .padding(.vertical, 2)
+    }
 }
 
 #Preview {
