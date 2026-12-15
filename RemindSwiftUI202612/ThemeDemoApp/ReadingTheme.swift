@@ -14,6 +14,14 @@ enum AccentChoice: CaseIterable {
     case green
     case orange
     
+	var desc: String {
+		switch self {
+		case .blue: return "파랑"
+		case .green: return "초록"
+		case .orange: return "주황"
+		}
+	}
+	
     var accentColor: Color {
         switch self {
         case .blue: return Color.blue
