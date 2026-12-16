@@ -74,7 +74,7 @@ struct TaskFilterView: View {
 							.frame(maxWidth: .infinity)
 							.contentShape(Rectangle())
 							.onTapGesture { _ in
-								guard var selectedIndex = tasks.firstIndex(where: { $0.id == task.id }) else { return }
+								guard let selectedIndex = tasks.firstIndex(where: { $0.id == task.id }) else { return }
 								tasks[selectedIndex].isDone.toggle()
 							}
 						}
