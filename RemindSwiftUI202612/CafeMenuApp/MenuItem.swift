@@ -9,14 +9,15 @@ import Foundation
 import Observation
 
 
+// 거를 menuItem을 구별하는 기준
 enum MenuCategory: CaseIterable {
-    case all
+	case coffeeAndDessert
     case coffee
     case dessert
     
     var desc: String {
         switch self {
-        case .all: return "전체"
+		case .coffeeAndDessert: return "전체"
         case .coffee: return "커피"
         case .dessert: return "디저트"
         }
