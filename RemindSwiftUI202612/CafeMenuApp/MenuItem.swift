@@ -19,7 +19,7 @@ enum MenuCategory: CaseIterable {
         switch self {
 		case .coffeeAndDessert: return "전체"
         case .coffee: return "커피"
-        case .dessert: return "디저트"
+		case .dessert: return "디저트"
         }
     }
 }
