@@ -9,6 +9,10 @@ import SwiftUI
 
 
 enum DistanceUnit: String {
+    
+    static let stepsToKm: Double = 0.0007
+    static let kmToMile: Double = 1 / 1.609
+    
 	case km = "km"
 	case mile = "mile"
 }
@@ -56,20 +60,56 @@ struct GoalSummaryView: View {
 	@AppStorage(WalkingKey.distanceUnit) private var distanceUnit: DistanceUnit = .km
 	
 	var body: some View {
+        
 		ZStack {
 			Color.pink.opacity(0.5).ignoresSafeArea()
 			
 			VStack(spacing: 20) {
+                
+                // Header
 				HStack(spacing: 20) {
 					Text("목표  \(dailyStepGoal)걸음")
 					Text("·")
 					// TODO: 걸음 - km / mile 함수 만들기
-					Text("약  ")
-				}
+                    Text("약 \(goalDistance(step: dailyStepGoal).formatted(.number.precision(.fractionLength(1))))\(distanceUnit.rawValue)")
+                    Spacer()
+				} //:HSTACK
+                
+                Divider()
+                
+                // Content
+                VStack(alignment: .leading, spacing: 15) {
+                    
+                    Stepper("하루 목표   \(dailyStepGoal)걸음", value: $dailyStepGoal, in: 1_000...20_000, step: 1_000)
+                    
+                    HStack(spacing: 70) {
+                        Text("거리 단위")
+                        Button("km") {
+                            distanceUnit = .km
+                        }
+                        Button("mile") {
+                            distanceUnit = .mile
+                        }
+                        
+                    }
+                }
+                
 			} //:VSTACK
+            .padding(30)
 		} //:ZSTACK
 	}//:body
+}
 
+extension GoalSummaryView {
+    
+    func goalDistance(step: Int) -> Double {
+        switch distanceUnit {
+        case .km:
+            return Double(step) * DistanceUnit.stepsToKm
+        case .mile:
+            return Double(step) * DistanceUnit.stepsToKm * DistanceUnit.kmToMile
+        }
+    }
 }
 
 #Preview {
