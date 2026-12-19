@@ -8,6 +8,14 @@
 import Foundation
 
 
+enum BasicStat: String, CaseIterable {
+	static let maxHp: ClosedRange<Int> = 0...100
+	static let maxMana: ClosedRange<Int> = 0...50
+	
+	case health = "체력"
+	case mana = "마나"
+}
+
 enum Action: CaseIterable {
 	case attacked
 	case healed
@@ -41,9 +49,10 @@ enum Action: CaseIterable {
 struct Hero {
 	let charactor: String
     let emblem: String
-    
-    @Clamped(0...100) var hp = 100
-    @Clamped(0...50) var mana = 50
+	
+	@Clamped(0...100) var hp: Int = 150
+	@Clamped(0...50) var mana: Int = -20
+
 }
 
 
