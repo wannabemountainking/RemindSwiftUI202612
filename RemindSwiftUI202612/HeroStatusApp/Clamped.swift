@@ -8,39 +8,62 @@
 import Foundation
 
 
-enum Action: Int {
-	case attacked = 30
-	case healed = 25
-	case doTheMagic = 20
-	case useElixir = 40
+enum Action: CaseIterable {
+	case attacked
+	case healed
+	case doTheMagic
+	case useElixir
+    
+    var id: String {
+        switch self {
+        case .attacked:
+            return "공격 받기"
+        case .healed:
+            return "회복"
+        case .doTheMagic:
+            return "마법 쓰기"
+        case .useElixir:
+            return "마나 물약"
+        }
+    }
+    
+    var affectedAmount: Int {
+        switch self {
+        case .attacked: return -30
+        case .healed: return 25
+        case .doTheMagic: return -20
+        case .useElixir: return 40
+        }
+    }
 }
 
 
 struct Hero {
 	let charactor: String
-	var healthPoint: Int
-	var magicPoint: Int
+    let emblem: String
+    
+    @Clamped(0...100) var hp = 100
+    @Clamped(0...50) var mana = 50
 }
 
 
 @propertyWrapper
 struct Clamped {
+    
+	private var value: Int
+	private let range: ClosedRange<Int>
 	
-	var value: Int
-	var range: ClosedRange<Int>
-	
-	var wrappedValue: Int {
-		get { value }
-		set { value = valuePositioning(value: self.value, range: self.range) }
-	}
-	
-	init(value: Int, range: ClosedRange<Int>) {
-		self.wrappedValue = valuePositioning(value: value, range: range)
+    init(wrappedValue: Int, _ range: ClosedRange<Int>) {
+        self.value = Clamped.getNumber(number: wrappedValue, range)
 		self.range = range
 	}
-	
-	private func valuePositioning(value: Int, range: ClosedRange<Int>) -> Int {
-		return min(max(value, range.lowerBound), range.upperBound)
-	}
+    
+    var wrappedValue: Int {
+        get { value }
+        set { value = Clamped.getNumber(number: newValue, self.range) }
+    }
+    
+    private static func getNumber(number: Int, _ range: ClosedRange<Int>) -> Int {
+        return min(max(number, range.lowerBound), range.upperBound)
+    }
 }
-
