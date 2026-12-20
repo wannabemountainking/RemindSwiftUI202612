@@ -9,9 +9,6 @@ import Foundation
 
 
 enum BasicStat: String, CaseIterable {
-	static let maxHp: ClosedRange<Int> = 0...100
-	static let maxMana: ClosedRange<Int> = 0...50
-	
 	case health = "체력"
 	case mana = "마나"
 }
@@ -43,16 +40,57 @@ enum Action: CaseIterable {
         case .useElixir: return 40
         }
     }
+	
+	var targetStat: BasicStat {
+		switch self {
+		case .attacked: return .health
+		case .healed: return .health
+		case .doTheMagic: return .mana
+		case .useElixir: return .mana
+		}
+	}
 }
 
 
 struct Hero {
+	static let hpRange: ClosedRange<Int> = 0...100
+	static let manaRange: ClosedRange<Int> = 0...50
+	
 	let charactor: String
     let emblem: String
 	
-	@Clamped(0...100) var hp: Int = 150
-	@Clamped(0...50) var mana: Int = -20
+	@Clamped(Self.hpRange) var hp: Int = 150
+	@Clamped(Self.manaRange) var mana: Int = -20
 
+	// 지금 물어본 능력치
+	func value(of stat: BasicStat) -> Int {
+		switch stat {
+		case .health:
+			return self.hp
+		case .mana:
+			return self.mana
+		}
+	}
+	
+	// 지금 물어본 Stat의 최대값
+	func maxValue(of stat: BasicStat) -> Int {
+		switch stat {
+		case .health:
+			return Hero.hpRange.upperBound
+		case .mana:
+			return Hero.manaRange.upperBound
+		}
+	}
+	
+	// 지금 일어난 Action
+	mutating func perform(action: Action) {
+		switch action.targetStat {
+		case .health:
+			hp += action.affectedAmount
+		case .mana:
+			mana += action.affectedAmount
+		}
+	}
 }
 
 

@@ -12,7 +12,7 @@ struct HeroStatusView: View {
     
 	@State private var hero: Hero = .init(charactor: "용사", emblem: "shield.pattern.checkered")
 	
-	
+	let columns: [GridItem] = Array(repeating: GridItem(.flexible()), count: 2)
 	
     var body: some View {
         ZStack {
@@ -29,26 +29,24 @@ struct HeroStatusView: View {
 				
 				// content
 				VStack(spacing: 10) {
-					ProgressView(
-						"\(BasicStat.health.rawValue)   \(hero.hp)  /  \(BasicStat.maxHp.upperBound)",
-						value: Double(hero.hp),
-						total: Double(
-							BasicStat.maxHp.upperBound
+					ForEach(BasicStat.allCases, id: \.self) { stat in
+						ProgressView(
+							"\(stat.rawValue)   \(hero.value(of: stat))  /  \(hero.maxValue(of: stat))",
+							value: Double(hero.value(of: stat)),
+							total: Double(hero.maxValue(of: stat))
 						)
-					)
-					
-					ProgressView(
-						"\(BasicStat.mana.rawValue)   \(hero.mana)  /  \(BasicStat.maxMana.upperBound)",
-						value: Double(hero.mana),
-						total: Double(BasicStat.maxMana.upperBound)
-					)
+					}
 				}
 				
 				Divider()
 				
-				HStack(spacing: 50) {
-					Button("\(Action.attacked.id) \(Action.attacked.affectedAmount)") {
-						hero.hp += Action.attacked.affectedAmount
+				LazyVGrid(columns: columns, spacing: 10) {
+					ForEach(Action.allCases, id: \.id) { act in
+						Button("\(act.id)  \(act.affectedAmount)") {
+							hero.perform(action: act)
+						}
+						.font(.title3)
+						.fontWeight(.semibold)
 					}
 				}
 			}
