@@ -16,7 +16,7 @@ struct VocabularyView: View {
 	
     var body: some View {
 		ZStack {
-			Color.green.opacity(0.3).ignoresSafeArea()
+            Color.white.ignoresSafeArea()
 			
 			VStack(alignment: .leading, spacing: 20) {
 				VStack(alignment: .leading, spacing: 10) {
@@ -34,31 +34,43 @@ struct VocabularyView: View {
 					HStack {
 						Spacer()
 						Button("추가") {
+                            // TODO: 빈칸 입력시 추가 안되게 하기
 							addWordCard(
 								word: wordInput,
 								meaning: meaningInput
 							)
+                            clearTextFields()
 						}
 					}
 				}
 				
 				Divider()
 				
-				ScrollView {
-					List {
-						ForEach(wordCards, id: \.id) { card in
-							VStack(alignment: .leading) {
-								Text(card.word)
-								Text(card.meaning)
-								Text("--------")
-							}
-							.buttonStyle(.plain)
-							.onTapGesture {
-								card.meaning += "❗️"
-							}
-						}
-					}
-				}
+                List {
+                    ForEach(wordCards, id: \.id) { card in
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(card.word)
+                                Spacer()
+                            }
+                            HStack {
+                                Text(card.meaning)
+                                Spacer()
+                            }
+                            HStack {
+                                Text("--------")
+                                Spacer()
+                            }
+                            
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            addMarkToMeaning(card: card)
+                        }
+                    }
+                }
 			}
 			.padding(30)
 		}
@@ -68,6 +80,16 @@ struct VocabularyView: View {
 		let card = WordCard(word: wordInput, meaning: meaningInput)
 		wordCards.append(card)
 	}
+    
+    private func addMarkToMeaning(card: WordCard) {
+        guard let index = wordCards.firstIndex(where: { $0.id == card.id }) else {return}
+        wordCards[index].meaning.append("❗️")
+    }
+    
+    private func clearTextFields() {
+        wordInput = ""
+        meaningInput = ""
+    }
 }
 
 #Preview {
