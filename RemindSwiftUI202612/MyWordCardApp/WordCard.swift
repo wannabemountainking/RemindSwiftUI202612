@@ -8,6 +8,7 @@
 import Foundation
 
 
+// Trimmed와 Truncated 로직을 담은 구조체
 struct WordCard: Identifiable {
 	let id = UUID()
 	
@@ -15,7 +16,7 @@ struct WordCard: Identifiable {
 	@Truncated(12) var meaning: String = ""
 }
 
-
+// propertyWrapper로 WrappedValue 만들기 (set 설정과 init 설정에 주의)
 @propertyWrapper
 struct Trimmed {
 	private var value: String
@@ -34,6 +35,8 @@ struct Trimmed {
 	}
 }
 
+
+// propertyWrapper로 WrappedValue 만들기 (set 설정과 init 설정에 주의)
 @propertyWrapper
 struct Truncated {
 	private var value: String
