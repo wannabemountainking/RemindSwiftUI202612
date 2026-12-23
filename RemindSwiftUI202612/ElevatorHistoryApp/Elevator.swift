@@ -7,33 +7,36 @@
 
 import Foundation
 
-
+// Elevator 구조체: 건물의 층과 현재 층(이 변수 안에 $를 사용해 어떤 경로로 이동했는지 파악 가능)을 담은 데이터
 struct Elevator {
-	let FLOORS: [Int] = [1, 2, 3, 4, 5, 6]
+	static let FLOORS: [Int] = [1, 2, 3, 4, 5, 6]
 	
 	@History var floor: Int = 1
 }
 
 
+// Elevator.floor의 속성의 성격에 지금까지 변한 floor(== 현재 층을 각각 담은 배열)를 projectedValue 로 구현함.
 @propertyWrapper
 struct History {
 	private var value: Int
-	private var records: [Int] = []
+	private var records: [Int]
+	// projectedValue는 여기서 계산 프로퍼티로 함으로써 구조체가 굳이 그 기록을 기억하지 않음.(projectedValue는 투명하게 보여주는 창이므로, 단 그 변화는 records에 담김
 	var projectedValue: [Int] { records }
 	
-	init(wrappedValue: Int) {
+	// records의 초기값으로 [1]을 넣어서 wrappedValue의 set에서 records.last가 nil이 될 여지를 제거함
+	init(wrappedValue: Int, records: [Int] = [1]) {
 		self.value = wrappedValue
+		self.records = records
 	}
 	
 	var wrappedValue: Int {
 		get { value }
 		set {
-			if let lastValue = records.last,
-			   lastValue != newValue {
-				records.append(newValue)
-			}
+			print(newValue)
+			guard (records.last ?? 1) != newValue else { return }
+			records.append(newValue)
+			print(records)
 		}
 	}
-
 }
 
