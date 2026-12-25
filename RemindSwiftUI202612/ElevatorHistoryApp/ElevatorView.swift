@@ -12,7 +12,7 @@ struct ElevatorView: View {
 	@State private var elevator: Elevator = .init()
 	
 	//LazyVGrid를 만들기 위한 [GridItem]
-	let columns: [GridItem] = Array(repeating: GridItem(.flexible()), count: 2)
+	let columns: [GridItem] = Array(repeating: GridItem(.flexible()), count: 3)
 	
     var body: some View {
 		ZStack {
@@ -41,14 +41,14 @@ struct ElevatorView: View {
 								elevator.floor = floorNumber
 							} label: {
 								Text("\(floorNumber)")
-									.font(.title2)
-									.fontWeight(.bold)
+									.font(.title)
+									.fontWeight(elevator.floor == floorNumber ? .bold : .light)
 									.foregroundStyle(.white)
 									.frame(width: 100, height: 50)
-									.background(Color.mint)
+									.background(elevator.floor == floorNumber ? Color.mint : .mint.opacity(0.6))
 									.clipShape(RoundedRectangle(cornerRadius: 20))
-									// contentShape를 썼는데 왜 안먹힐까? -> Label에 붙이지 않고 Button에 붙이면 원래 Label에 접근이 불가능해서 적용이 안되나?
-									.contentShape(Rectangle())
+									// Button 바깥 modifier는 포장지라 눌리는 영역이 아니다
+//									.contentShape(Rectangle())
 									.padding(.vertical, 10)
 							}
 						}
@@ -84,7 +84,7 @@ struct ElevatorView: View {
 	
 	// 이동 횟수 == History의 records의 요소 개수
 	private var numberOfUse: Int {
-		return elevator.$floor.count
+		return elevator.$floor.count - 1
 	}
 }
 

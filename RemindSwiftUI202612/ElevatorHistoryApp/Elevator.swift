@@ -11,7 +11,7 @@ import Foundation
 struct Elevator {
 	static let FLOORS: [Int] = [1, 2, 3, 4, 5, 6]
 	
-	@History var floor: Int = 1
+	@History var floor: Int = 5
 }
 
 
@@ -24,16 +24,17 @@ struct History {
 	var projectedValue: [Int] { records }
 	
 	// records의 초기값으로 [1]을 넣어서 wrappedValue의 set에서 records.last가 nil이 될 여지를 제거함
-	init(wrappedValue: Int, records: [Int] = [1]) {
+	init(wrappedValue: Int) {
 		self.value = wrappedValue
-		self.records = records
+		self.records = [self.value]
 	}
 	
 	var wrappedValue: Int {
 		get { value }
 		set {
 			print(newValue)
-			guard (records.last ?? 1) != newValue else { return }
+			self.value = newValue
+			guard records.last != newValue else { return }
 			records.append(newValue)
 			print(records)
 		}
