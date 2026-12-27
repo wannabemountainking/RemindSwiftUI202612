@@ -13,6 +13,7 @@ struct Tank {
 	let name: String
 	@RangeRecorded var temperature: Int
 	
+	// temperature를 1단위 증가 감소하는 메서드
 	mutating func control(temp: TempCtrl) {
 		switch temp {
 		case .tempDown:
@@ -22,11 +23,13 @@ struct Tank {
 		}
 	}
 	
+	// 현재값으로 리셋하기 위해 _temperature로 reset에 접근하여 reset 메서드 실행
 	mutating func reset() {
 		_temperature.reset()
 	}
 }
 
+// "+1" "-1" 버튼 구현을 편리하게 하기 위해 만들어진 enum
 enum TempCtrl: String, Identifiable, CaseIterable {
 	case tempDown = "-1"
 	case tempUp = "+1"
@@ -46,48 +49,39 @@ struct RecordedRange {
 
 @propertyWrapper
 struct RangeRecorded {
+	/*
+	RangeRecorded (property wrapper):
+	 1. RecordedRange 타입에 지금까지의 최대값, 최소값을 기록함
+	 2. wrappedValue: 값이 들어오면(set) 1)값을 value에 넣고 2) 세로 들어온 값을을 recordedRange의 최대 최소값과 비교해서 새로운 최대 최소값으로 3)새롭게 만들어진 RecordedRange 구조체 인스턴스(입력값, value 아님)를 recordedRange에 담음
+	 3. projectedValue: recordedRange의 값을 계산속성으로 보여줌(창)
+	 4. reset() : 이 함수는 외부에서 RangedRecorded로 감싸진 변수를 "_"로 접근해서 모든 값을 현재값 value로 맞춤("_"는 상자 자체임)
+	 5. init: 그냥 초기값을 넣으면 됨. value = wrappedValue, recordedRange = RecordedRange(lowest: wrappedValue, highest: wrappedValue)
+	*/
 	
+	// 저장 속성
 	private var value: Int
 	private var recordedRange: RecordedRange
-	private var max: Int
-	private var min: Int
 	
-	
+	// 계산 속성
 	var projectedValue: RecordedRange { recordedRange }
-	
-	init(wrappedValue: Int) {
-		self.value = wrappedValue
-		let valueNeue = Self.getNewValue(
-			value: wrappedValue,
-			recordedRange: RecordedRange(lowest: wrappedValue, highest: wrappedValue)
-		)
-		self.max = valueNeue.max
-		self.min = valueNeue.min
-		self.recordedRange = valueNeue.record
-		
-	}
-	
 	var wrappedValue: Int {
 		get { value }
 		set {
 			value = newValue
-			let valueNeue = Self.getNewValue(value: newValue, recordedRange: self.recordedRange)
-			self.max = valueNeue.max
-			self.min = valueNeue.min
-			self.recordedRange = valueNeue.record
+			let max = Swift.max(recordedRange.highest, value)
+			let min = Swift.min(recordedRange.lowest, value)
+			self.recordedRange = RecordedRange(lowest: min, highest: max)
 		}
 	}
+
 	
-	mutating func reset() {
-		self.max = self.value
-		self.min = self.value
-		self.recordedRange = RecordedRange(lowest: self.value, highest: self.value)
+	init(wrappedValue: Int) {
+		self.value = wrappedValue
+		self.recordedRange = RecordedRange(lowest: wrappedValue, highest: wrappedValue)
 	}
 	
-	private static func getNewValue(value: Int, recordedRange: RecordedRange) -> (max: Int, min: Int, record: RecordedRange) {
-		let max = Swift.max(recordedRange.highest, value)
-		let min = Swift.min(recordedRange.lowest, value)
-		let record = RecordedRange(lowest: min, highest: max)
-		return (max: max, min: min,  record: record)
+
+	mutating func reset() {
+		self.recordedRange = RecordedRange(lowest: self.value, highest: self.value)
 	}
 }
