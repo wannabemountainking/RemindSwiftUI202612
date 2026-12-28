@@ -18,20 +18,7 @@ struct Bread: Identifiable {
 struct Bakery {
 	var breads: [Bread]
 	var total: Int
-	
-	func arrange(sortOption: SortOption, completion: (SortOption) -> [Bread]) -> [Bread] {
-		
-		completion(sortOption)
-		
-//		switch sortOption {
-//		case .shelf:
-//			return breads
-//		case .cheapest:
-//			return breads.sorted(by: { $0.price < $1.price })
-//		case .mostStock:
-//			return breads.sorted(by: { $0.stock > $1.stock })
-//		}
-	}
+    var option: SortOption
 	
 	func order(item: Bread) {
 		
