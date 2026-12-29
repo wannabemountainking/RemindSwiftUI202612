@@ -36,10 +36,6 @@ struct Bakery {
 			return self.breads
 		}
 	}
-	
-	func order(item: Bread) {
-		
-	}
 }
 
 // 정렬 선택
@@ -61,6 +57,17 @@ enum SortOption: Identifiable, CaseIterable {
 		case .shelf: return "진열 순"
 		case .cheapest: return "싼 순"
 		case .mostStock: return "많이 남은 순"
+		}
+	}
+	
+	var sortingOrder: ((Bread, Bread) -> Bool)? {
+		switch self {
+		case .shelf:
+			return nil
+		case .cheapest:
+			return { first, second in first.price < second.price }
+		case .mostStock:
+			return { first, second in first.stock > second.stock  }
 		}
 	}
 }

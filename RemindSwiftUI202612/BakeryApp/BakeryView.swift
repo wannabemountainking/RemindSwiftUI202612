@@ -11,6 +11,7 @@ struct BakeryView: View {
 	
 	@State private var bakery: Bakery = .init()
 	@State private var shoppingAmount: Int = 0
+	@State private var cartMessage: String = ""
 	
     var body: some View {
 		ZStack {
@@ -37,10 +38,34 @@ struct BakeryView: View {
 				
 				Divider()
 				
+				VStack(alignment: .leading) {
+					ForEach(
+						bakery.arrange(by: bakery.sortOption.sortingOrder),
+						id: \.id,
+						content: { bread in
+							BreadRowView(
+								shoppingAmount: $shoppingAmount,
+								bread: bread,
+								message: cartMessage,
+								action: { bread in
+									
+									guard let index = bakery.breads.firstIndex(where: { $0.id == bread.id }) else { return }
+									let bun = bakery.breads[index]
+									if bun.stock > 0 {
+										bakery.breads[index].stock -= 1
+										cartMessage = "\(bread.name)을 담았어요"
+									}
+								}
+							)
+						}
+					)
+				} //:VSTACK
+				
 				Divider()
 				
-				VStack(alignment: .leading) {
-					
+				VStack(alignment: .leading, spacing: 20) {
+					Text(cartMessage)
+					Text("합계  \(shoppingAmount)원")
 				}
 				
 			} //:VSTACK
@@ -52,8 +77,11 @@ struct BakeryView: View {
 
 struct BreadRowView: View {
 	
-	@Binding var bread: Bread
 	@Binding var shoppingAmount: Int
+	
+	let bread: Bread
+	let message: String
+	let action: (Bread) -> Void
 	
 	var body: some View {
 		HStack(spacing: 20) {
@@ -67,7 +95,7 @@ struct BreadRowView: View {
 			Button {
 				shoppingAmount += bread.price
 				// 정비 필요
-				bread.stock -= 1
+				action(bread)
 			} label: {
 				Text("담기")
 					.fontWeight(.semibold)
