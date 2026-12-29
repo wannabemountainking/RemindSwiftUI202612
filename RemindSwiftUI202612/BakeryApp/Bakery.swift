@@ -16,9 +16,26 @@ struct Bread: Identifiable {
 }
 
 struct Bakery {
-	var breads: [Bread]
-	var total: Int
-    var option: SortOption
+	var breads: [Bread]	= [
+		Bread(name: "소금빵", price: 3000, stock: 2),
+		Bread(name: "크루아상", price: 4500, stock: 5),
+		Bread(name: "식빵", price: 4000, stock: 1),
+		Bread(name: "단팥빵", price: 2000, stock: 3)
+	]
+	
+	var sortOption: SortOption = .shelf
+	
+	var total: Int {
+		self.breads.reduce(0) { $0 + $1.price }
+	}
+	
+	func arrange(by sortingOrder: ((Bread, Bread) -> Bool)?) -> [Bread] {
+		if let sortingOrder {
+			return self.breads.sorted(by: sortingOrder)
+		} else {
+			return self.breads
+		}
+	}
 	
 	func order(item: Bread) {
 		
