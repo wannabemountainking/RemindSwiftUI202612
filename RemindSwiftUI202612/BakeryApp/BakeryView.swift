@@ -44,18 +44,19 @@ struct BakeryView: View {
 						bakery.arrange(by: bakery.sortOption.sortingOrder),
 						id: \.id,
 						content: { bread in
-							let _ = print("정렬함")
 							BreadRowView(
-								customerTotal: $customerTotal,
 								bread: bread,
-								message: cartMessage,
 								action: { bread in
-									
-									guard let index = bakery.breads.firstIndex(where: { $0.id == bread.id }) else { return }
-									let bun = bakery.breads[index]
-									guard bun.stock > 0 else { return }
-									bakery.breads[index].stock -= 1
-									cartMessage = "\(bread.name)을 담았어요"
+									bakery.order(
+										bread,
+										onSuccess: {
+											customerTotal += bread.price
+											cartMessage = "\(bread.name)을 담았어요"
+										},
+										onFailure: {
+											cartMessage = "\(bread.name) 재고가 없습니다"
+										}
+									)
 								}
 							)
 						}
@@ -77,10 +78,7 @@ struct BakeryView: View {
 
 
 struct BreadRowView: View {
-	
-	@Binding var customerTotal: Int
 	let bread: Bread
-	let message: String
 	let action: (Bread) -> Void
 	
 	var body: some View {
@@ -93,8 +91,6 @@ struct BreadRowView: View {
 			Text("\(bread.stock)개")
 				.frame(width: 30, alignment: .leading)
 			Button {
-				// 정비 필요
-				customerTotal += bread.price
 				action(bread)
 			} label: {
 				Text("담기")
