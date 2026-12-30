@@ -8,6 +8,7 @@
 import Foundation
 
 
+
 struct Bread: Identifiable {
 	let id = UUID()
 	let name: String
@@ -24,10 +25,6 @@ struct Bakery {
 	]
 	
 	var sortOption: SortOption = .shelf
-	
-	var total: Int {
-		self.breads.reduce(0) { $0 + $1.price }
-	}
 	
 	func arrange(by sortingOrder: ((Bread, Bread) -> Bool)?) -> [Bread] {
 		if let sortingOrder {
