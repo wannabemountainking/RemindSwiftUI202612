@@ -10,7 +10,6 @@ import SwiftUI
 struct LockerView: View {
 	
 	@State private var lockerRoom: LockerRoom = .init()
-	@State private var currentNumber: Int? = nil
 	@State private var message: String = ""
 	@State private var myNumbers: [Int] = []
 	
@@ -24,7 +23,6 @@ struct LockerView: View {
 				LazyVGrid(columns: columns) {
 					ForEach(lockerRoom.lockers, id: \.id) { locker in
 						Button {
-							currentNumber = locker.number
 							lockerRoom.assign(
 								locker.number,
 								onSuccess: {
@@ -42,11 +40,11 @@ struct LockerView: View {
 									.fontWeight(.bold)
 									.foregroundStyle(.white)
 									.frame(width: 80, height: 80, alignment: .center)
-									.background(currentNumber == locker.number ? Color.pink.opacity(0.8) : .orange)
+                                    .background(locker.isUsed ? Color.pink.opacity(0.8) : .orange)
 									.clipShape(RoundedRectangle(cornerRadius: 40))
 								Text(locker.status)
 									.font(.title3)
-									.foregroundStyle(currentNumber == locker.number ? .purple : .blue)
+                                    .foregroundStyle(locker.isUsed ? .purple : .blue)
 							}
 							.padding(.bottom, 30)
 						}
@@ -56,7 +54,7 @@ struct LockerView: View {
 				Divider()
 				
 				VStack(alignment: .leading, spacing: 20) {
-					Text("\(currentNumber != nil ? message : "사물함을 골라주세요")")
+                    Text("\(message.isEmpty ? "사물함을 골라주세요" : message)")
 					
 					HStack {
 						Text("내 사물함 :  ")
