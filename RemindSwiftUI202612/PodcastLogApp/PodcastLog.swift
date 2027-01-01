@@ -11,15 +11,6 @@ import Foundation
 enum ShowMode {
 	case all
 	case finishedOnly
-	
-	var condition: (Episode) -> Bool {
-		switch self {
-		case .all:
-			return { episode in return true }
-		case .finishedOnly:
-			return { episode in return episode.isFinished }
-		}
-	}
 }
 
 // 구조체 Episode: 팟케스트 개별 영상 관련 내용
@@ -32,7 +23,7 @@ struct Episode: Identifiable {
 	let ratingText: String
 	let isFinished: Bool
 	
-	var rating: Int? { return Int(ratingText) }
+	var rating: Double? { return Double(ratingText) }
 }
 
 // 구조체 PodcaseLog: 팟케스트의 Episode, 각 통계수치 등을 생성하고 처리
@@ -49,16 +40,34 @@ struct PodcastLog {
 	
 	var currentShowMode: ShowMode = .all
 	
-	func selectEpisodes(episode: Episode, condition: (Episode) -> Bool) -> [Episode] {
-		if condition(episode) {
-			return episodes.filter(condition)
-		} else {
-			return episodes
+	
+	
+	var finishedOnly: [Episode] { return episodes.filter { $0.isFinished } }
+	
+	var targets: [Episode] {
+		switch currentShowMode {
+			case .all: return episodes
+			case .finishedOnly: return finishedOnly
 		}
 	}
 	
-	var totalLength: Int {
-		return episodes.filter { $0.isFinished }.reduce(0) { $0 + $1.minutes }
+	var totalMinutes: Int { return targets.reduce(0) { $0 + $1.minutes } }
+	
+	var averageRating: Double {
+		let total: Double = targets.compactMap { $0.rating }.reduce(0) { $0 + $1}
+		return total / Double(targets.count)
+	}
+	
+	var allTags: String {
+		Array(Set(targets.flatMap { $0.tags })).sorted(by: { $0 < $1 }).joined(separator: ", ")
+	}
+	
+	var isAllSatisfied: Bool { targets.allSatisfy { $0.isFinished } }
+	
+	func showRanking() -> [(String, Int)] {
+		return targets
+			.reduce(into: [String: Int]()) { $0[$1.show, default: 0] += $1.minutes}
+			.sorted { $0.value > $1.value }
 	}
 	
 	
