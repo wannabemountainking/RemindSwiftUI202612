@@ -41,7 +41,6 @@ struct PodcastLog {
 	var currentShowMode: ShowMode = .all
 	
 	
-	
 	var finishedOnly: [Episode] { return episodes.filter { $0.isFinished } }
 	
 	var targets: [Episode] {
