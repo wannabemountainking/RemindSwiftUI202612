@@ -51,10 +51,12 @@ struct PodcastView: View {
 						.font(.title3)
 					ForEach(log.showRanking(), id: \.0) { show in
 						HStack(spacing: 20) {
-							Text("\(show.0).")
-							Text(show.1.title)
+                            Text("\(show.rank).")
+                                .frame(width: 20, alignment: .leading)
+							Text(show.program.title)
+                                .frame(width: 100, alignment: .leading)
 							Spacer()
-							Text("\(show.1.playingTime)분")
+							Text("\(show.program.playingTime)분")
 						} //:HSTACK
 					} //:LOOP
 					
@@ -63,6 +65,16 @@ struct PodcastView: View {
 				Divider()
 				
 				// 테그
+                VStack(spacing: 20) {
+                    HStack {
+                        Text("태그")
+                        Spacer()
+                    } //:HSTACK
+                    HStack {
+                        Text(log.allTags)
+                        Spacer()
+                    }
+                } //:VSTACK
 				
 			} //:VSTACK
 			.padding(30)
