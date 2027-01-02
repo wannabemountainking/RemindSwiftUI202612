@@ -26,6 +26,13 @@ struct Episode: Identifiable {
 	var rating: Double? { return Double(ratingText) }
 }
 
+// 프로그램별 순위 구조체
+struct Program: Identifiable {
+	let id = UUID()
+	let title: String
+	var playingTime: Int
+}
+
 // 구조체 PodcaseLog: 팟케스트의 Episode, 각 통계수치 등을 생성하고 처리
 struct PodcastLog {
 	
@@ -58,9 +65,14 @@ struct PodcastLog {
 	
 	var totalMinutes: Int { return targets.reduce(0) { $0 + $1.minutes } }
 	
-	var averageRating: Double {
+	var averageRating: String {
+		// 전체 별점합 / 정상적인 별점이 있는 episode의 갯수
 		let total: Double = targets.compactMap { $0.rating }.reduce(0) { $0 + $1}
-		return total / Double(targets.count)
+		let numberOfTargetsHavingRating = Double(targets.compactMap { $0.rating }.count)
+		let meanRating = total / numberOfTargetsHavingRating
+		// Double을 String으로
+		let meanRatingFormatted = meanRating.formatted(.number.precision(.fractionLength(1)))
+		return (meanRating != 0) ? meanRatingFormatted : "없음"
 	}
 	
 	var allTags: String {
@@ -69,10 +81,12 @@ struct PodcastLog {
 	
 	var isAllSatisfied: Bool { targets.allSatisfy { $0.isFinished } }
 	
-	func showRanking() -> [(String, Int)] {
-		return targets
+	func showRanking() -> [(Int, Program)] {
+		let programArr: [Program] = targets
 			.reduce(into: [String: Int]()) { $0[$1.show, default: 0] += $1.minutes}
 			.sorted { $0.value > $1.value }
+			.map { Program(title: $0.key, playingTime: $0.value) }
+		return Array(programArr.enumerated())
 	}
 	
 	
