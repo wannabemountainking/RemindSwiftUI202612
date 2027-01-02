@@ -33,11 +33,17 @@ struct Episode: Identifiable {
 }
 
 // 프로그램별 순위 구조체(프로그램별 통계 자료 관련)
-struct Program: Identifiable {
-	let id = UUID()
+struct Program {
     let title: String
+	var rank: Int
     var playingTime: Int
 }
+
+let sample: [Episode] = [
+	Episode(show: "과학한입", title: "화산", minutes: 30, tags: ["과학"], ratingText: "", isFinished: true),
+	Episode(show: "역사산책", title: "등대", minutes: 20, tags: ["역사"], ratingText: "좋음", isFinished: true),
+	Episode(show: "밤의서재", title: "편지", minutes: 15, tags: ["책"], ratingText: "", isFinished: false)
+]
 
 // 구조체 PodcaseLog: 팟케스트의 Episode, 각 통계수치 등을 생성하고 처리
 struct PodcastLog {
@@ -56,7 +62,10 @@ struct PodcastLog {
      9. showRanking: 프로그램 별 playingTime을 ForEach로 보여주기 위한 배열.
         리턴: [(rank: Int, program: Program)]
      */
-    
+	
+//	var episodes: [Episode] = sample
+	
+
 	var episodes: [Episode] = [
 		Episode(show: "과학한입", title: "블랙홀", minutes: 35, tags: ["과학", "우주"], ratingText: "5", isFinished: true),
 			Episode(show: "역사산책", title: "실크로드", minutes: 50, tags: ["역사", "여행"], ratingText: "4", isFinished: true),
@@ -88,12 +97,13 @@ struct PodcastLog {
 	
 	var averageRating: String {
 		// 전체 별점합 / 정상적인 별점이 있는 episode의 갯수
-		let total: Double = targets.compactMap { $0.rating }.reduce(0) { $0 + $1}
-		let numberOfTargetsHavingRating = Double(targets.compactMap { $0.rating }.count)
-		let meanRating = total / numberOfTargetsHavingRating
+		let availableRatings = targets.compactMap { $0.rating }
+		guard !availableRatings.isEmpty else { return "없음" }
+		let total = availableRatings.reduce(0) { $0 + $1}
+		let meanRating = total / Double(availableRatings.count)
 		// Double을 String으로
 		let meanRatingFormatted = meanRating.formatted(.number.precision(.fractionLength(1)))
-		return (meanRating != 0) ? meanRatingFormatted : "없음"
+		return meanRatingFormatted
 	}
 	
 	var allTags: String {
@@ -102,16 +112,15 @@ struct PodcastLog {
 	
 	var isAllSatisfied: Bool { targets.allSatisfy { $0.isFinished } }
 	
-    func showRanking() -> [(rank: Int, program: Program)] {
+	func showRanking() -> [Program] {
         
-        // 1. episodes에서 show와 minutes(합산)로 각각 key와 value로 딕셔너리를 만든다
-        // 2. 딕셔너리를 튜플 배열 바꾸어 minutes 크기순으로 정렬한다
-        // 3. 튜플 배열의 값으로 Program 구조체의 속성을 채운다
-        let programs: [Program] = targets
+		let titlesAndPlayTimes: [String: Int] = targets
 			.reduce(into: [String: Int]()) { $0[$1.show, default: 0] += $1.minutes}
+		let sorted = titlesAndPlayTimes
             .sorted { $0.value > $1.value }
-            .map { Program(title: $0.key, playingTime: $0.value) }
-        return  Array(zip(1..., programs).map { (rank: $0.0, program: $0.1) })
+			.map { (title: $0.key, playTime: $0.value) }
+		let ranked = zip(1..., sorted)
+		return ranked.map { Program(title: $0.1.title, rank: $0.0, playingTime: $0.1.playTime) }
 	}
 	
 	

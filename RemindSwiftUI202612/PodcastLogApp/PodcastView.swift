@@ -46,17 +46,17 @@ struct PodcastView: View {
 				Divider()
 				
 				// 프로그램별 시간
-				VStack(spacing: 15) {
+				VStack(alignment: .leading, spacing: 15) {
 					Text("프로그램별")
 						.font(.title3)
-					ForEach(log.showRanking(), id: \.0) { show in
+					ForEach(log.showRanking(), id: \.title) { show in
 						HStack(spacing: 20) {
-                            Text("\(show.rank).")
+							Text("\(show.rank).")
                                 .frame(width: 20, alignment: .leading)
-							Text(show.program.title)
+							Text(show.title)
                                 .frame(width: 100, alignment: .leading)
 							Spacer()
-							Text("\(show.program.playingTime)분")
+							Text("\(show.playingTime)분")
 						} //:HSTACK
 					} //:LOOP
 					
@@ -76,6 +76,12 @@ struct PodcastView: View {
                     }
                 } //:VSTACK
 				
+				Divider()
+				
+				// 완독 축하
+				Text(log.isAllSatisfied ? "🎉 모두 완청" : "")
+				
+				Spacer()
 			} //:VSTACK
 			.padding(30)
 		} //:ZSTACK
